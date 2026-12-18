@@ -22,7 +22,7 @@
       radial-gradient(circle at 20% 85%, rgba(107,58,42,.15) 0 4px, transparent 5px);
     background-size: 340px 340px; line-height:1.5}
   main{max-width:640px;margin:0 auto;padding:32px 18px 64px}
-  .logo{font-family:Fraunces,serif;font-weight:700;font-size:44px;letter-spacing:.5px;text-align:center;margin:0}
+  .logo{text-align:center;margin:0}.logo img{width:220px;height:auto}
   .logo span:nth-child(1){color:var(--terra)} .logo span:nth-child(2){color:var(--olive)}
   .logo span:nth-child(3){color:var(--ocre)} .logo span:nth-child(4){color:var(--datte)} .logo span:nth-child(5){color:var(--terra)}
   .intro{text-align:center;margin:8px 0 28px}
@@ -67,7 +67,7 @@
 </head>
 <body>
 <main>
-  <p class="logo" aria-label="Gamra"><span>G</span><span>a</span><span>m</span><span>r</span><span>a</span></p>
+  <h2 class="logo"><img src="gamra-logo.png" alt="Gamra" width="240" height="76"></h2>
 
   <section id="form-view">
     <div class="intro">
@@ -75,7 +75,11 @@
       <p>Merci d'avoir écouté la première aventure des Mots trésors avec vos enfants. Votre avis sincère m'aide énormément à les améliorer avant le lancement. 💛</p>
     </div>
 
-    <form id="avis" novalidate>
+    <form id="avis" action="https://formsubmit.co/hanane.lebba@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_next" value="https://hananeche.github.io/avis-zitoun/?merci=1">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_subject" id="subject" value="Avis Zitoun">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <div class="card">
@@ -140,7 +144,7 @@
 
   <section id="merci" class="card merci" hidden>
     <div class="big" aria-hidden="true">🦜</div>
-    <h1>Merci <span id="merci-nom"></span> !</h1>
+    <h1>Merci !</h1>
     <p>Zitoun a bien reçu votre avis et il le range précieusement dans son coffre aux mots trésors. 💛</p>
   </section>
 
@@ -177,46 +181,25 @@
     box.append(row);
   });
 
-  const ENDPOINT = "https://formsubmit.co/ajax/hanane.lebba%2Bgamra@gmail.com";
   const form = document.getElementById("avis");
   const err = document.getElementById("err");
   const send = document.getElementById("send");
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  if (new URLSearchParams(location.search).get("merci") === "1") {
+    document.getElementById("form-view").hidden = true;
+    document.getElementById("merci").hidden = false;
+  }
+  form.addEventListener("submit", (e) => {
     err.hidden = true;
     const prenom = form.querySelector("#prenom").value.trim();
     const globale = form.querySelector('input[name="Note globale"]:checked');
     if (!prenom || !globale) {
+      e.preventDefault();
       err.textContent = !prenom ? "Indiquez votre prénom 🙂" : "Choisissez une note globale avec les étoiles 🙂";
       err.hidden = false;
       return;
     }
-    const data = {};
-    new FormData(form).forEach((v, k) => {
-      if (k === "_honey" && v) data._honey = v;
-      else if (k !== "_honey") data[k] = data[k] ? data[k] + ", " + v : v;
-    });
-    data._subject = "Avis Zitoun · " + prenom + " · " + globale.value;
-    data._template = "table";
-    data._captcha = "false";
+    document.getElementById("subject").value = "Avis Zitoun · " + prenom + " · " + globale.value;
     send.disabled = true; send.textContent = "Envoi…";
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error(res.status);
-      document.getElementById("merci-nom").textContent = prenom;
-      document.getElementById("form-view").hidden = true;
-      document.getElementById("merci").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (_) {
-      err.textContent = "Oups, l'envoi n'a pas marché. Réessayez dans un instant.";
-      err.hidden = false;
-      send.disabled = false; send.textContent = "Envoyer mon avis";
-    }
   });
 </script>
 </body>
